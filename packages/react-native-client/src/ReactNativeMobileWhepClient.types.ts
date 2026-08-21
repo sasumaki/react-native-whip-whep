@@ -144,6 +144,11 @@ export type WhipConfigurationOptions = {
   videoEnabled?: boolean;
   /** Defines the parameters of the video. Defaults to HD43. */
   videoParameters?: VideoParameters;
+  /**
+   * Maximum bitrate of the sent video stream, in kbps. Overrides the limit bundled
+   * with the selected `videoParameters` preset. 0 means unlimited.
+   */
+  maxVideoBandwidthKbps?: number;
   /** URL address of the STUN server. The default one is `stun.l.google.com`. */
   stunServerUrl?: string;
 

@@ -11,6 +11,8 @@ public class ReactNativeMobileWhipClientViewModule: Module {
         @Field
         var videoParameters: String?
         @Field
+        var maxVideoBandwidthKbps: Int?
+        @Field
         var stunServerUrl: String?
         @Field
         var preferredVideoCodecs: [String]?

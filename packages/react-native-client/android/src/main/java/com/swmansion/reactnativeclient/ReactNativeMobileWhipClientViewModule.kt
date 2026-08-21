@@ -36,6 +36,8 @@ class ReactNativeMobileWhipClientViewModule : Module() {
     @Field
     val videoParameters: String? = null
     @Field
+    val maxVideoBandwidthKbps: Int? = null
+    @Field
     val stunServerUrl: String? = null
     @Field
     val preferredVideoCodecs: List<String>? = null
@@ -141,12 +143,15 @@ class ReactNativeMobileWhipClientViewModule : Module() {
           val context: Context =
             appContext.reactContext ?: throw IllegalStateException("React context is not available")
 
-          val parsedVideoParameters: VideoParameters =
+          val presetVideoParameters: VideoParameters =
             if (configurationOptions?.videoParameters != null) {
               getVideoParametersFromOptions(configurationOptions.videoParameters)
             } else {
               VideoParameters.presetHD169
             }
+          val parsedVideoParameters: VideoParameters =
+            configurationOptions?.maxVideoBandwidthKbps?.let { presetVideoParameters.copy(maxBitrate = it) }
+              ?: presetVideoParameters
 
           val options =
             WhipConfigurationOptions(
@@ -178,12 +183,15 @@ class ReactNativeMobileWhipClientViewModule : Module() {
           val context: Context =
             appContext.reactContext ?: throw IllegalStateException("React context is not available")
 
-          val parsedVideoParameters: VideoParameters =
+          val presetVideoParameters: VideoParameters =
             if (configurationOptions?.videoParameters != null) {
               getVideoParametersFromOptions(configurationOptions.videoParameters)
             } else {
               VideoParameters.presetHD169
             }
+          val parsedVideoParameters: VideoParameters =
+            configurationOptions?.maxVideoBandwidthKbps?.let { presetVideoParameters.copy(maxBitrate = it) }
+              ?: presetVideoParameters
 
           val options =
             WhipConfigurationOptions(

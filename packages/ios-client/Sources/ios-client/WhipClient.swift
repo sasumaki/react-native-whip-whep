@@ -77,6 +77,13 @@ public class WhipClient: ClientBase {
         }
 
         let sendEncodings = [RTCRtpEncodingParameters.create(active: true)]
+        // Apply the video parameters' bandwidth limit to the sender. Without an explicit
+        // limit libwebrtc falls back to its own resolution-based default (~2.5 Mbps),
+        // which starves higher-resolution presets regardless of their maxBandwidth.
+        if configOptions.videoParameters.maxBandwidth > 0 {
+            sendEncodings[0].maxBitrateBps = NSNumber(
+                value: configOptions.videoParameters.maxBandwidth * 1000)
+        }
         let localStreamId = UUID().uuidString
 
         if let videoTrack = self.videoTrack, videoEnabled {

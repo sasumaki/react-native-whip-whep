@@ -60,15 +60,26 @@ public class ReactNativeMobileWhipClientView: ExpoView {
             return
         }
 
-        let parsedVideoParameters: VideoParameters
+        let presetVideoParameters: VideoParameters
 
         if let optionsVideoParameters = options.videoParameters,
             let parameters = try? self.getVideoParametersFromOptions(
                 createOptions: optionsVideoParameters)
         {
-            parsedVideoParameters = parameters
+            presetVideoParameters = parameters
         } else {
-            parsedVideoParameters = VideoParameters.presetHD169
+            presetVideoParameters = VideoParameters.presetHD169
+        }
+
+        let parsedVideoParameters: VideoParameters
+        if let maxVideoBandwidthKbps = options.maxVideoBandwidthKbps {
+            parsedVideoParameters = VideoParameters(
+                dimensions: presetVideoParameters.dimensions,
+                maxBandwidth: maxVideoBandwidthKbps,
+                maxFps: presetVideoParameters.maxFps
+            )
+        } else {
+            parsedVideoParameters = presetVideoParameters
         }
 
         let options = WhipConfigurationOptions(

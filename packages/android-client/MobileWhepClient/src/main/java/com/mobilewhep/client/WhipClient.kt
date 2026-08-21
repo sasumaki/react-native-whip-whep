@@ -103,6 +103,7 @@ class WhipClient(
         MediaStreamTrack.MediaType.MEDIA_TYPE_VIDEO,
         factory = peerConnectionFactory
       )
+      applyVideoBitrateLimit(transceiver)
     } else if (videoEnabled) {
       Log.e(CLIENT_TAG, "Video enabled but videoTrack is null!")
     }
@@ -120,6 +121,21 @@ class WhipClient(
     } else if (audioEnabled) {
       Log.e(CLIENT_TAG, "Audio enabled but audioTrack is null!")
     }
+  }
+
+  /**
+   * Applies the video parameters' bitrate limit to the sender. Without an explicit
+   * limit libwebrtc falls back to its own resolution-based default (~2.5 Mbps),
+   * which starves higher-resolution presets regardless of their maxBitrate.
+   */
+  private fun applyVideoBitrateLimit(transceiver: RtpTransceiver?) {
+    val maxBitrateKbps = configOptions.videoParameters.maxBitrate
+    val sender = transceiver?.sender ?: return
+    if (maxBitrateKbps <= 0) return
+
+    val parameters = sender.parameters
+    parameters.encodings.forEach { it.maxBitrateBps = maxBitrateKbps * 1000 }
+    sender.parameters = parameters
   }
 
   /**
